@@ -37,6 +37,7 @@ test:
 lint:
 	uvx ruff check .
 	uvx ruff format --check .
+	scripts/check_clean.sh
 
 # Regenerates i18n/<module>.pot from the test database: run `make test` first.
 pot:
