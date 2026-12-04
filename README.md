@@ -9,6 +9,9 @@ number, pick parts by vehicle, and send customers a clean one-page quote with th
 
 ![A quote for a Ford Focus: parts picked by vehicle and by part number, then printed](docs/images/demo.gif)
 
+**[Watch the 2-minute walkthrough on YouTube](https://youtu.be/-eC2tPWc_QQ)**: a new customer with a Ford
+Focus, from the first quote to the paid invoice.
+
 The problem: parts are identified by numbers, not names. The same brake pads exist as an OEM number, a
 dozen cross numbers from other brands and the shop's own reference, typed with or without spaces and
 dashes. Customers ask for "pads for my 2015 Octavia" and expect a quote with their car and VIN on it.
@@ -119,10 +122,10 @@ Open http://localhost:8072 and log in as `admin` / `admin`.
 12. **Bring your Excel.** Inventory › Products › gear menu › Import records › `samples/supplier_pricelist.xlsx`:
     the columns map by themselves and 10 products are created.
 
-The video (`make video`) covers a new customer with a Ford Focus from first contact to paid invoice in about
-two minutes. `video/record_demo.py` drives the real UI with Playwright, so run it on a fresh database
-(`make init && make up`); it needs macOS (Quick Look renders the printed PDF into the frame), Google Chrome,
-ffmpeg and `uv`.
+The [video](https://youtu.be/-eC2tPWc_QQ) covers a new customer with a Ford Focus from first contact to
+paid invoice in about two minutes. `make video` records it again: `video/record_demo.py` drives the real UI
+with Playwright, so run it on a fresh database (`make init && make up`); it needs macOS (Quick Look renders
+the printed PDF into the frame), Google Chrome, ffmpeg and `uv`.
 
 ## How it works
 

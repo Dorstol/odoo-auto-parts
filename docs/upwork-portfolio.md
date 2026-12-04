@@ -37,4 +37,4 @@ Odoo, Odoo Development, Python, PostgreSQL, ERP Software
 ## Links
 
 - Code: https://github.com/Dorstol/odoo-auto-parts (private until published)
-- Video: `video/odoo-auto-parts-demo.mp4` (`make video`), add the link once it is uploaded
+- Video: https://youtu.be/-eC2tPWc_QQ (unlisted on YouTube; recorded with `make video`)
