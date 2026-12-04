@@ -15,6 +15,9 @@ class TestSaleQuote(TransactionCase):
         super().setUpClass()
         cls.env['res.lang']._activate_lang('ru_RU')
         cls.env['res.lang']._activate_lang('uk_UA')
+        for lang in ('es_ES', 'pt_BR'):
+            cls.env['res.lang']._activate_lang(lang)
+        cls.env['ir.module.module']._load_module_terms(['autoparts_base', 'autoparts_sale'], ['es_ES', 'pt_BR'])
         cls.customer = cls.env['res.partner'].create({'name': 'Lancer owner', 'lang': 'ru_RU'})
         cls.vehicle = cls.env['autoparts.vehicle'].create(
             {
@@ -152,3 +155,12 @@ class TestSaleQuote(TransactionCase):
         html = self._render(self._order(vehicle_id=False, vin=False))
         self.assertNotIn('LANCER', html)
         self.assertEqual(html.count('<tr class="fs-5"'), 0)
+
+    def test_quote_report_headers_in_spanish(self):
+        html = self._render(self._order(report_lang='es_ES'))
+        self.assertIn('Fabricante', html)
+        self.assertIn('Plazo (días)', html)
+
+    def test_quote_report_headers_in_portuguese(self):
+        html = self._render(self._order(report_lang='pt_BR'))
+        self.assertIn('Prazo (dias)', html)

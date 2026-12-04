@@ -128,3 +128,18 @@ class TestVehicle(TransactionCase):
     def test_vehicle_search_by_model(self):
         vehicle = self.env['autoparts.vehicle'].create({'make': 'Skoda', 'model': 'Octavia A7'})
         self.assertEqual(self.env['autoparts.vehicle'].search([('display_name', 'ilike', 'octavia')]), vehicle)
+
+
+@tagged('post_install', '-at_install')
+class TestFieldTranslations(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        for lang in ('es_ES', 'pt_BR'):
+            cls.env['res.lang']._activate_lang(lang)
+        cls.env['ir.module.module']._load_module_terms(['autoparts_base'], ['es_ES', 'pt_BR'])
+
+    def test_field_labels_translated(self):
+        for lang, label in [('es_ES', 'Número OEM'), ('pt_BR', 'Número OEM')]:
+            fields = self.env['product.template'].with_context(lang=lang).fields_get(['oem_number'])
+            self.assertEqual(fields['oem_number']['string'], label)

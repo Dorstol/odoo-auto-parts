@@ -1,0 +1,145 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* autoparts_sale
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 20:26+0000\n"
+"PO-Revision-Date: 2026-12-04 20:26+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+"Language: es\n"
+
+#. module: autoparts_sale
+#: model:ir.actions.report,print_report_name:autoparts_sale.action_report_quote_compact
+msgid "'%s - %s' % (object.name, object.vin or object.partner_id.name)"
+msgstr "'%s - %s' % (object.name, object.vin or object.partner_id.name)"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.view_order_form_autoparts
+msgid "17 characters"
+msgstr "17 caracteres"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Amount<br/>"
+msgstr "Importe<br/>"
+
+#. module: autoparts_sale
+#: model:ir.model,name:autoparts_sale.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: autoparts_sale
+#: model:ir.actions.report,name:autoparts_sale.action_report_quote_compact
+msgid "Customer Quote (by vehicle)"
+msgstr "Presupuesto al cliente (por vehículo)"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Description"
+msgstr "Descripción"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_res_company__display_name
+#: model:ir.model.fields,field_description:autoparts_sale.field_sale_order__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_sale_order__report_lang
+msgid "Document Language"
+msgstr "Idioma del documento"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_res_company__id
+#: model:ir.model.fields,field_description:autoparts_sale.field_sale_order__id
+msgid "ID"
+msgstr "ID"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Lead Time (days)"
+msgstr "Plazo (días)"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Manufacturer"
+msgstr "Fabricante"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "No."
+msgstr "N.º"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Order"
+msgstr "Pedido"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Price<br/>"
+msgstr "Precio<br/>"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,help:autoparts_sale.field_res_company__quote_footer
+msgid "Printed in red under the customer quote, e.g. delivery cut-off time."
+msgstr "Se imprime en rojo debajo del presupuesto al cliente, p. ej., la hora límite para pedidos."
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Qty"
+msgstr "Cant."
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Quotation"
+msgstr "Presupuesto"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_res_company__quote_footer
+msgid "Quote Footer"
+msgstr "Pie del presupuesto"
+
+#. module: autoparts_sale
+#: model:ir.model,name:autoparts_sale.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "TOTAL:"
+msgstr "TOTAL:"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Taxes:"
+msgstr "Impuestos:"
+
+#. module: autoparts_sale
+#: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
+msgid "Untaxed Amount:"
+msgstr "Base imponible:"
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_sale_order__vin
+msgid "VIN"
+msgstr "VIN"
+
+#. module: autoparts_sale
+#. odoo-python
+#: code:addons/autoparts_sale/models/sale_order.py:0
+msgid "VIN %s must be 17 Latin letters and digits, without I, O and Q."
+msgstr "El VIN %s debe tener 17 letras latinas y dígitos, sin I, O ni Q."
+
+#. module: autoparts_sale
+#: model:ir.model.fields,field_description:autoparts_sale.field_sale_order__vehicle_id
+msgid "Vehicle"
+msgstr "Vehículo"
