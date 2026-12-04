@@ -85,6 +85,17 @@
         </field>
     </record>
 
+    <record id="product_search_form_view_autoparts" model="ir.ui.view">
+        <field name="name">product.product.search.autoparts</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_search_form_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', ('default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('part_number_search', 'ilike', self)]</attribute>
+            </field>
+        </field>
+    </record>
+
     <record id="product_view_search_catalog_autoparts" model="ir.ui.view">
         <field name="name">product.view.search.catalog.autoparts</field>
         <field name="model">product.product</field>

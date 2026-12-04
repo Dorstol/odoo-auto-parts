@@ -1,5 +1,5 @@
 from lxml import etree
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo import Command
 from odoo.addons.autoparts_base.utils import normalize_part_number
@@ -58,6 +58,34 @@ class TestPartSearch(TransactionCase):
     def _found_template_ids(self, model, term):
         records = self.env[model].search([('display_name', 'ilike', term)])
         return set(records.mapped('product_tmpl_id').ids if model == 'product.product' else records.ids)
+
+    def _name_search_template_ids(self, model, term, domain=None):
+        records = self.env[model].browse([record_id for record_id, _name in self.env[model].name_search(term, domain)])
+        return set(records.mapped('product_tmpl_id').ids if model == 'product.product' else records.ids)
+
+    def test_variant_name_search_by_unformatted_oem(self):
+        self.assertEqual(self._name_search_template_ids('product.product', '5k0698151'), {self.brake_pads.id})
+
+    def test_variant_name_search_adds_cross_number_matches_to_internal_reference_match(self):
+        self.assertEqual(
+            self._name_search_template_ids('product.product', '0451103336'),
+            {self.oil_filter.id, self.analog_filter.id},
+        )
+
+    def test_variant_name_search_by_part_number_respects_domain(self):
+        domain = [('product_tmpl_id', '!=', self.brake_pads.id)]
+        self.assertFalse(self._name_search_template_ids('product.product', '5k0698151', domain))
+
+    def test_template_name_search_by_part_number(self):
+        self.assertEqual(
+            self._name_search_template_ids('product.template', '03c-115-561h'),
+            {self.oil_filter.id, self.analog_filter.id},
+        )
+
+    def test_variant_search_view_product_field_searches_part_numbers(self):
+        view = self.env.ref('product.product_search_form_view')
+        arch = etree.fromstring(self.env['product.product'].get_view(view.id, 'search')['arch'])
+        self.assertIn('part_number_search', arch.xpath('//field[@name="name"]')[0].get('filter_domain'))
 
     def test_variant_search_by_oem_ignores_formatting(self):
         found = self._found_template_ids('product.product', '03c-115-561h')
@@ -151,3 +179,36 @@ class TestFieldTranslations(TransactionCase):
         for lang, label in [('es_ES', 'Número OEM'), ('pt_BR', 'Número OEM')]:
             fields = self.env['product.template'].with_context(lang=lang).fields_get(['oem_number'])
             self.assertEqual(fields['oem_number']['string'], label)
+
+
+@tagged('post_install', '-at_install')
+class TestAccessRights(TransactionCase):
+    CATALOG_MODELS = ('autoparts.manufacturer', 'autoparts.vehicle', 'autoparts.cross.number')
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.employee = new_test_user(cls.env, login='autoparts_employee', groups='base.group_user')
+        cls.product_manager = new_test_user(
+            cls.env, login='autoparts_product_manager', groups='base.group_user,product.group_product_manager'
+        )
+
+    def _allowed(self, user, model, mode):
+        return self.env['ir.model.access'].with_user(user).check(model, mode, raise_exception=False)
+
+    def test_employee_reads_catalog_data(self):
+        for model in self.CATALOG_MODELS:
+            with self.subTest(model=model):
+                self.assertTrue(self._allowed(self.employee, model, 'read'))
+
+    def test_employee_cannot_change_catalog_data(self):
+        for model in self.CATALOG_MODELS:
+            for mode in ('write', 'create', 'unlink'):
+                with self.subTest(model=model, mode=mode):
+                    self.assertFalse(self._allowed(self.employee, model, mode))
+
+    def test_product_manager_changes_catalog_data(self):
+        for model in self.CATALOG_MODELS:
+            for mode in ('read', 'write', 'create', 'unlink'):
+                with self.subTest(model=model, mode=mode):
+                    self.assertTrue(self._allowed(self.product_manager, model, mode))
