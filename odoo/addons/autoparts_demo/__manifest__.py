@@ -1,0 +1,20 @@
+{
+    'name': 'Auto Parts Demo Data',
+    'version': '19.0.1.0.0',
+    'category': 'Hidden',
+    'summary': 'Realistic auto parts business: catalog, suppliers, customers, purchases, sales, invoices, CRM',
+    'depends': [
+        'autoparts_base',
+        'autoparts_sale',
+        'contacts',
+        'crm',
+        'sale_management',
+        'sale_stock',
+        'purchase_stock',
+        'sale_purchase_stock',
+        'account',
+    ],
+    'post_init_hook': 'post_init_hook',
+    'author': 'Oleh Sofronov',
+    'license': 'LGPL-3',
+}

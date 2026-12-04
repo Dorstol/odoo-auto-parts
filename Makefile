@@ -1,5 +1,6 @@
 DB ?= autoparts
 TEST_DB ?= autoparts_test
+DEMO_TEST_DB ?= autoparts_demo_test
 COMPOSE := docker compose
 # Bypass the image entrypoint so `odoo db ...` subcommands get DB connection flags in the right position.
 ODOO := $(COMPOSE) run --rm --no-deps --entrypoint sh odoo -c
@@ -33,6 +34,10 @@ test:
 	$(COMPOSE) up -d --wait db
 	$(ODOO) 'odoo db -c /etc/odoo/odoo.conf $(DB_FLAGS) init $(TEST_DB) --force'
 	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(TEST_DB) --db-filter=$(TEST_DB) -i autoparts_base,autoparts_sale --test-tags /autoparts_base,/autoparts_sale --stop-after-init --log-level=test'
+	# The demo gets its own database: its products share OEM numbers with the fixtures above.
+	$(ODOO) 'odoo db -c /etc/odoo/odoo.conf $(DB_FLAGS) init $(DEMO_TEST_DB) --force'
+	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(DEMO_TEST_DB) --load-language=es_ES -i account --stop-after-init'
+	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(DEMO_TEST_DB) --db-filter=$(DEMO_TEST_DB) -i autoparts_demo --test-tags /autoparts_demo --stop-after-init --log-level=test'
 
 lint:
 	uvx ruff check .
