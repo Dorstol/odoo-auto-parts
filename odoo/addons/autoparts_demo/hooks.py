@@ -627,6 +627,16 @@ def _logo():
 
 
 def post_init_hook(env):
+    # The seeder renames the company and posts invoices and payments: never mix that into real data.
+    if env['sale.order'].search_count([], limit=1) or env['account.move'].search_count(
+        [('state', '=', 'posted')], limit=1
+    ):
+        raise UserError(
+            env._(
+                "Auto Parts Demo Data installs only on an empty database: this one already has sales orders "
+                "or posted journal entries, and the demo would rename the company and add made-up documents."
+            )
+        )
     admin = env.ref('base.user_admin')
     DemoSeeder(env(user=admin, su=True)).run()
 

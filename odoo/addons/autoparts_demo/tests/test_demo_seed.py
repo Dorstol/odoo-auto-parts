@@ -1,6 +1,9 @@
 import re
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.autoparts_demo.hooks import post_init_hook
 
 CYRILLIC = re.compile('[Ѐ-ӿ]')
 
@@ -15,6 +18,12 @@ class TestDemoSeed(TransactionCase):
         company = self.env.company
         self.assertTrue(company.logo)
         self.assertNotEqual(company.logo, company._get_logo(), "still Odoo's \"Your logo\" placeholder")
+
+    def test_demo_refuses_database_with_business_data(self):
+        company_name = self.env.company.name
+        with self.assertRaisesRegex(UserError, 'empty database'):
+            post_init_hook(self.env)
+        self.assertEqual(self.env.company.name, company_name)
 
     def test_demo_names_have_no_cyrillic(self):
         for model in (
