@@ -1,3 +1,4 @@
+from lxml import etree
 from odoo.tests import TransactionCase, tagged
 
 from odoo import Command
@@ -128,6 +129,13 @@ class TestVehicle(TransactionCase):
     def test_vehicle_search_by_model(self):
         vehicle = self.env['autoparts.vehicle'].create({'make': 'Skoda', 'model': 'Octavia A7'})
         self.assertEqual(self.env['autoparts.vehicle'].search([('display_name', 'ilike', 'octavia')]), vehicle)
+
+    def test_vehicle_years_shown_without_thousands_separator(self):
+        for view_type in ('list', 'form'):
+            arch = etree.fromstring(self.env['autoparts.vehicle'].get_view(view_type=view_type)['arch'])
+            for name in ('year_from', 'year_to'):
+                options = arch.xpath(f'//field[@name="{name}"]')[0].get('options') or ''
+                self.assertRegex(options, r"'enable_formatting':\s*false", f'{view_type} view, {name}')
 
 
 @tagged('post_install', '-at_install')
