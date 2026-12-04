@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx ruff check .
+      - run: uvx ruff format --check .
+      - name: English-only and private-strings check
+        env:
+          # Optional repository secret, one string per line; without it only Cyrillic is checked.
+          FORBIDDEN_STRINGS_LIST: ${{ secrets.FORBIDDEN_STRINGS }}
+        run: |
+          if [ -n "$FORBIDDEN_STRINGS_LIST" ]; then
+            printf '%s\n' "$FORBIDDEN_STRINGS_LIST" > "$RUNNER_TEMP/forbidden-strings.txt"
+            export FORBIDDEN_STRINGS="$RUNNER_TEMP/forbidden-strings.txt"
+          fi
+          scripts/check_clean.sh
+
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: odoo:19.0
+      # Checkout writes into the workspace, which the image's odoo user can't.
+      options: --user root
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        options: >-
+          --health-cmd "pg_isready -U odoo -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      PGHOST: postgres
+      PGUSER: odoo
+      PGPASSWORD: odoo
+    steps:
+      - uses: actions/checkout@v7
+      - name: Odoo config
+        run: |
+          cat > /tmp/odoo.conf <<CONF
+          [options]
+          addons_path = $GITHUB_WORKSPACE/odoo/addons
+          data_dir = /tmp/odoo-data
+          db_host = $PGHOST
+          db_user = $PGUSER
+          db_password = $PGPASSWORD
+          CONF
+      - name: Test autoparts_base and autoparts_sale
+        run: |
+          odoo db -c /tmp/odoo.conf init autoparts_test --force
+          odoo -c /tmp/odoo.conf -d autoparts_test --db-filter=autoparts_test \
+            -i autoparts_base,autoparts_sale --test-tags /autoparts_base,/autoparts_sale \
+            --stop-after-init --log-level=test
+      # Own database: the demo products share OEM numbers with the fixtures above.
+      - name: Test autoparts_demo
+        run: |
+          odoo db -c /tmp/odoo.conf init autoparts_demo_test --force
+          odoo -c /tmp/odoo.conf -d autoparts_demo_test --load-language=es_ES -i account --stop-after-init
+          odoo -c /tmp/odoo.conf -d autoparts_demo_test --db-filter=autoparts_demo_test \
+            -i autoparts_demo --test-tags /autoparts_demo --stop-after-init --log-level=test

@@ -1,4 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_autoparts_manufacturer_user,autoparts.manufacturer user,model_autoparts_manufacturer,base.group_user,1,1,1,1
-access_autoparts_vehicle_user,autoparts.vehicle user,model_autoparts_vehicle,base.group_user,1,1,1,1
-access_autoparts_cross_number_user,autoparts.cross.number user,model_autoparts_cross_number,base.group_user,1,1,1,1
+access_autoparts_manufacturer_user,autoparts.manufacturer user,model_autoparts_manufacturer,base.group_user,1,0,0,0
+access_autoparts_vehicle_user,autoparts.vehicle user,model_autoparts_vehicle,base.group_user,1,0,0,0
+access_autoparts_cross_number_user,autoparts.cross.number user,model_autoparts_cross_number,base.group_user,1,0,0,0
+access_autoparts_manufacturer_manager,autoparts.manufacturer manager,model_autoparts_manufacturer,product.group_product_manager,1,1,1,1
+access_autoparts_vehicle_manager,autoparts.vehicle manager,model_autoparts_vehicle,product.group_product_manager,1,1,1,1
+access_autoparts_cross_number_manager,autoparts.cross.number manager,model_autoparts_cross_number,product.group_product_manager,1,1,1,1

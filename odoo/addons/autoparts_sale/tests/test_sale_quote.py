@@ -15,6 +15,9 @@ class TestSaleQuote(TransactionCase):
         super().setUpClass()
         cls.env['res.lang']._activate_lang('ru_RU')
         cls.env['res.lang']._activate_lang('uk_UA')
+        for lang in ('es_ES', 'pt_BR'):
+            cls.env['res.lang']._activate_lang(lang)
+        cls.env['ir.module.module']._load_module_terms(['autoparts_base', 'autoparts_sale'], ['es_ES', 'pt_BR'])
         cls.customer = cls.env['res.partner'].create({'name': 'Lancer owner', 'lang': 'ru_RU'})
         cls.vehicle = cls.env['autoparts.vehicle'].create(
             {
@@ -118,6 +121,36 @@ class TestSaleQuote(TransactionCase):
         numbers = re.findall(r'<td class="o_autoparts_line_number[^"]*">(\d+)</td>', html)
         self.assertEqual(numbers, ['1', '2'])
 
+    def _numbers(self, html):
+        return re.findall(r'<td class="o_autoparts_line_number[^"]*">(\d+)</td>', html)
+
+    def _sectioned_order(self, **section):
+        return self._order(
+            order_line=[
+                Command.create({'display_type': 'line_section', 'name': 'Engine', **section}),
+                Command.create({'display_type': 'line_subsection', 'name': 'Seals and clutch'}),
+                Command.create({'product_id': self.seal.id, 'product_uom_qty': 2}),
+                Command.create({'product_id': self.clutch.id, 'product_uom_qty': 1}),
+            ]
+        )
+
+    def test_quote_report_prints_subsection_without_number(self):
+        html = self._render(self._sectioned_order())
+        self.assertIn('Seals and clutch', html)
+        self.assertEqual(self._numbers(html), ['1', '2'])
+
+    def test_quote_report_collapsed_section_prints_one_line_with_its_total(self):
+        html = self._render(self._sectioned_order(collapse_composition=True))
+        self.assertNotIn('Clutch kit', html)
+        self.assertNotIn('Seals and clutch', html)
+        self.assertEqual(self._numbers(html), ['1'])
+        self.assertRegex(html, r'(?s)o_autoparts_line_number[^>]*>1</td>.*?Engine.*?5\D?050[,.]00')
+
+    def test_quote_report_hides_line_prices_under_collapse_prices_section(self):
+        html = self._render(self._sectioned_order(collapse_prices=True))
+        self.assertIn('Clutch kit', html)
+        self.assertNotRegex(html, r'4\D?600[,.]00')
+
     def test_quote_report_shows_lead_time_and_total(self):
         html = self._render(self._order())
         lead_times = re.findall(r'<td class="o_autoparts_lead_time[^"]*">(\d+)</td>', html)
@@ -138,3 +171,26 @@ class TestSaleQuote(TransactionCase):
         company.with_context(lang='uk_UA').quote_footer = 'Замовлення до 14:30'
         self.assertIn('Замовлення до 14:30', self._render(self._order(report_lang='uk_UA')))
         self.assertIn('Заказ до 14:30', self._render(self._order(report_lang='ru_RU')))
+
+    def test_quote_report_shows_order_currency_in_headers(self):
+        eur = self.env.ref('base.EUR')
+        eur.active = True
+        pricelist = self.env['product.pricelist'].create({'name': 'EUR', 'currency_id': eur.id})
+        html = self._render(self._order(pricelist_id=pricelist.id))
+        self.assertRegex(html, r'Price<br/?>\s*<small[^>]*>EUR</small>')
+        self.assertRegex(html, r'Amount<br/?>\s*<small[^>]*>EUR</small>')
+        self.assertNotIn('UAH', html)
+
+    def test_quote_report_without_vehicle_has_no_vehicle_row(self):
+        html = self._render(self._order(vehicle_id=False, vin=False))
+        self.assertNotIn('LANCER', html)
+        self.assertEqual(html.count('<tr class="fs-5"'), 0)
+
+    def test_quote_report_headers_in_spanish(self):
+        html = self._render(self._order(report_lang='es_ES'))
+        self.assertIn('Fabricante', html)
+        self.assertIn('Plazo (días)', html)
+
+    def test_quote_report_headers_in_portuguese(self):
+        html = self._render(self._order(report_lang='pt_BR'))
+        self.assertIn('Prazo (dias)', html)
