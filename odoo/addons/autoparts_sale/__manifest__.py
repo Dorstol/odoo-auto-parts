@@ -10,5 +10,7 @@
         'views/res_company_views.xml',
     ],
     'author': 'Oleh Sofronov',
+    'website': 'https://github.com/Dorstol/odoo-auto-parts',
+    'images': ['static/description/icon.png'],
     'license': 'LGPL-3',
 }

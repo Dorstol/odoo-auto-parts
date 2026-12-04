@@ -16,5 +16,7 @@
     ],
     'post_init_hook': 'post_init_hook',
     'author': 'Oleh Sofronov',
+    'website': 'https://github.com/Dorstol/odoo-auto-parts',
+    'images': ['static/description/icon.png'],
     'license': 'LGPL-3',
 }
