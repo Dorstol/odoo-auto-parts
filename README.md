@@ -12,7 +12,7 @@ number, pick parts by vehicle, and send customers a clean one-page quote with th
 The problem: parts are identified by numbers, not names. The same brake pads exist as an OEM number, a
 dozen cross numbers from other brands and the shop's own reference, typed with or without spaces and
 dashes. Customers ask for "pads for my 2015 Octavia" and expect a quote with their car and VIN on it.
-Stock Odoo searches products by name and internal reference only, and its quotation is built for
+Stock Odoo searches products by name, internal reference and barcode, and its quotation is built for
 generic goods.
 
 ## What it does
@@ -26,6 +26,8 @@ generic goods.
 - Analogs on the product form: other products sharing an OEM or cross number, with their stock.
 - Vehicle catalog (make, model, engine, years) with the list of fitting parts.
 - The manufacturer is shown next to the product wherever it is picked: `[GDB1550] Front brake pads (TRW)`.
+- Vehicles, manufacturers and cross numbers are read-only for employees; changing them takes the same
+  product manager right Odoo requires for editing products.
 
 **`autoparts_sale`**: quotes the way parts shops send them.
 
@@ -34,14 +36,17 @@ generic goods.
 - The product catalog opened from a quotation is filtered to the quotation's vehicle.
 - A "Customer Quote (by vehicle)" print: car and VIN header, line numbers, manufacturer, quantity,
   price, amount and lead time in days, totals, and a footer note set per company. No internal references.
+  Sections and subsections print as headings; a section with "Hide composition" prints as one line with
+  its total, and "Hide prices" leaves the price columns empty.
 - The document language is chosen per quote and defaults to the customer's language: product names,
   column titles and the footer follow it.
 
-**`autoparts_demo`**: a believable business to click through, installed on a demo database only.
+**`autoparts_demo`**: a believable business to click through, installed on a demo database only. It
+refuses to install on a database that already has sales orders or posted journal entries.
 
 - Northgate Auto Parts (USD), 3 suppliers, 3 repair shops and fleets on a −10% pricelist with 30-day
   terms, 4 retail customers (one prefers Spanish).
-- 44 parts from 24 manufacturers in 10 categories, 8 vehicles, reordering rules.
+- 44 parts from 23 manufacturers in 10 categories, 8 vehicles, reordering rules.
 - Purchase history: paid orders, an unpaid vendor bill, an order in transit, a draft request for quotation.
 - Sales history: paid orders, an overdue invoice with a reminder, a make-to-order sale that created its
   own supplier order, and two quotes by vehicle (one in English, one in Spanish).
@@ -127,9 +132,11 @@ ffmpeg and `uv`.
   form, space-padded (` GDB1550 5K0698151 0986494525 P85075 `). It has a PostgreSQL trigram index
   (`index='trigram'`), so substring search stays fast on large catalogs.
 - **Search everywhere, not only in one view.** A searchable `Part Number` field on `product.template`
-  turns a query into an `ilike` on that index. `product.product._search_display_name` is overridden to OR
-  that domain into the default name search, so every many2one product picker in sales, purchase and
-  inventory finds parts by number without touching their views.
+  turns a query into an `ilike` on that index. `product.product._search_display_name` ORs that domain into
+  the default name search, which covers search views and the template pickers used on sales lines.
+  Variant pickers (purchase, inventory, invoices) call `product.product.name_search`, which in Odoo 19
+  never reaches `_search_display_name` once a term is typed, so `name_search` is extended as well: after
+  the standard matches it appends products whose part numbers match, within the same domain and limit.
 - **Analogs by whole numbers.** Each normalized number is a token; products sharing any token are analogs.
   The space padding makes `' W712 '` match only that number, never `W71295`.
 - **VIN on the quotation.** Normalized on create and write, validated against `[A-HJ-NPR-Z0-9]{17}`, and
@@ -142,22 +149,25 @@ ffmpeg and `uv`.
 
 `make test` installs the modules into throwaway databases and runs their tests:
 
-- `autoparts_base`: normalization, search by OEM, cross and unformatted internal numbers, display names,
-  analogs, vehicles, translated field labels.
+- `autoparts_base`: normalization, search by OEM, cross and unformatted internal numbers through both
+  `search` and `name_search` (the path pickers take), display names, analogs, vehicles, search views,
+  access rights, translated field labels.
 - `autoparts_sale`: VIN normalization and validation, the catalog filtered by vehicle, document language,
   report content (vehicle row, line numbering, lead time, hidden internal references, footer, currency in
-  headers), the report in Spanish and Portuguese.
-- `autoparts_demo`, in its own database: the company and currency, no Cyrillic in names, the demo VINs,
-  the Spanish quote.
+  headers, sections, subsections and collapsed sections), the report in Spanish and Portuguese.
+- `autoparts_demo`, in its own database: the company, its currency and logo, no Cyrillic in names, the demo
+  VINs, the Spanish quote, and the refusal to seed a database that already has business data.
 
 [GitHub Actions](.github/workflows/ci.yml) runs Ruff, the English-only check and both test runs in the
-`odoo:19.0` image on every push and pull request.
+`odoo:19.0` image on every push and pull request. `uvx pre-commit install` runs Ruff and the English-only
+check before every local commit.
 
 ## Translations
 
 The modules are written in English and ship Spanish, Portuguese, Russian and Ukrainian translations
 (`i18n/*.po`). The demo loads Spanish for its Spanish-speaking customer. `scripts/check_clean.sh` keeps
-non-Latin text out of everything except translations and tests.
+Cyrillic text out of everything except translations and tests. It also fails on any string from an optional
+private list (`FORBIDDEN_STRINGS`, a local file or a CI secret) and warns when that list is missing.
 
 ## Project layout
 
