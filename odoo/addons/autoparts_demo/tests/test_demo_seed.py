@@ -11,6 +11,11 @@ class TestDemoSeed(TransactionCase):
         self.assertEqual(self.env.company.name, 'Northgate Auto Parts')
         self.assertEqual(self.env.company.currency_id.name, 'USD')
 
+    def test_company_has_its_own_logo(self):
+        company = self.env.company
+        self.assertTrue(company.logo)
+        self.assertNotEqual(company.logo, company._get_logo(), "still Odoo's \"Your logo\" placeholder")
+
     def test_demo_names_have_no_cyrillic(self):
         for model in (
             'res.partner',

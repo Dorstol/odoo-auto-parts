@@ -1,6 +1,8 @@
+import base64
 from datetime import timedelta
 
 from odoo.exceptions import UserError
+from odoo.tools.misc import file_open
 
 from odoo import Command, fields
 
@@ -619,6 +621,11 @@ REORDERING_RULES = [
 ]
 
 
+def _logo():
+    with file_open('autoparts_demo/static/img/northgate_logo.png', 'rb') as image:
+        return base64.b64encode(image.read())
+
+
 def post_init_hook(env):
     admin = env.ref('base.user_admin')
     DemoSeeder(env(user=admin, su=True)).run()
@@ -690,6 +697,7 @@ class DemoSeeder:
                 'phone': '+1 555 0100',
                 'email': 'info@northgate-parts.example',
                 'website': 'northgate-parts.example',
+                'logo': _logo(),
                 # No SMS provider in the demo: skip the "send SMS to customer" popup on every delivery.
                 'stock_text_confirmation': False,
             }
