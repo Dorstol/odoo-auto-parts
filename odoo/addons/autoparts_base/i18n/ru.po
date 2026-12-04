@@ -1,0 +1,223 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* autoparts_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 09:51+0000\n"
+"PO-Revision-Date: 2026-11-26 09:51+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__analog_product_ids
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__analog_product_ids
+#: model_terms:ir.ui.view,arch_db:autoparts_base.product_template_form_view_autoparts
+msgid "Analogs"
+msgstr "Аналоги"
+
+#. module: autoparts_base
+#: model_terms:ir.ui.view,arch_db:autoparts_base.product_template_form_view_autoparts
+msgid "Auto Part"
+msgstr "Автозапчасть"
+
+#. module: autoparts_base
+#: model:ir.model,name:autoparts_base.model_autoparts_cross_number
+msgid "Auto Part Cross Number"
+msgstr "Кросс-номер запчасти"
+
+#. module: autoparts_base
+#: model:ir.ui.menu,name:autoparts_base.menu_autoparts_config
+msgid "Auto Parts"
+msgstr "Автозапчасти"
+
+#. module: autoparts_base
+#: model:ir.model,name:autoparts_base.model_autoparts_manufacturer
+msgid "Auto Parts Manufacturer"
+msgstr "Производитель автозапчастей"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__brand
+msgid "Brand"
+msgstr "Бренд"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__create_uid
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__create_uid
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__create_uid
+msgid "Created by"
+msgstr "Создано"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__create_date
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__create_date
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__create_date
+msgid "Created on"
+msgstr "Дата создания"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__cross_number_ids
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__cross_number_ids
+#: model_terms:ir.ui.view,arch_db:autoparts_base.product_template_form_view_autoparts
+msgid "Cross Numbers"
+msgstr "Кросс-номера"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__display_name
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__display_name
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__display_name
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__display_name
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__display_name
+msgid "Display Name"
+msgstr "Отображаемое имя"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__engine
+msgid "Engine"
+msgstr "Двигатель"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__vehicle_ids
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__vehicle_ids
+msgid "Fits Vehicles"
+msgstr "Применимость (авто)"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__product_tmpl_ids
+#: model_terms:ir.ui.view,arch_db:autoparts_base.autoparts_vehicle_view_form
+msgid "Fitting Parts"
+msgstr "Подходящие запчасти"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__id
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__id
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__id
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__id
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__id
+msgid "ID"
+msgstr "ID"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__write_uid
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__write_uid
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__write_uid
+msgid "Last Updated by"
+msgstr "Последнее обновление"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__write_date
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__write_date
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__write_date
+msgid "Last Updated on"
+msgstr "Дата обновления"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__make
+#: model_terms:ir.ui.view,arch_db:autoparts_base.autoparts_vehicle_view_search
+msgid "Make"
+msgstr "Марка"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__manufacturer_id
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__manufacturer_id
+#: model_terms:ir.ui.view,arch_db:autoparts_base.product_template_search_view_autoparts
+msgid "Manufacturer"
+msgstr "Производитель"
+
+#. module: autoparts_base
+#: model:ir.model.constraint,message:autoparts_base.constraint_autoparts_manufacturer_name_uniq
+msgid "Manufacturer already exists!"
+msgstr "Такой производитель уже есть!"
+
+#. module: autoparts_base
+#: model:ir.actions.act_window,name:autoparts_base.autoparts_manufacturer_action
+#: model:ir.ui.menu,name:autoparts_base.menu_autoparts_manufacturer
+msgid "Manufacturers"
+msgstr "Производители"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__model
+msgid "Model"
+msgstr "Модель"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__name
+msgid "Name"
+msgstr "Название"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__number
+msgid "Number"
+msgstr "Номер"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__oem_number
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__oem_number
+msgid "OEM Number"
+msgstr "OEM-номер"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__part_number_search
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__part_number_search
+msgid "Part Number"
+msgstr "Номер запчасти (OEM / кросс)"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_product_product__part_numbers_index
+#: model:ir.model.fields,field_description:autoparts_base.field_product_template__part_numbers_index
+msgid "Part Numbers Index"
+msgstr "Индекс номеров"
+
+#. module: autoparts_base
+#: model:ir.model,name:autoparts_base.model_product_template
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_cross_number__product_tmpl_id
+msgid "Product"
+msgstr "Товар"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__product_count
+msgid "Product Count"
+msgstr "Кол-во товаров"
+
+#. module: autoparts_base
+#: model:ir.model,name:autoparts_base.model_product_product
+msgid "Product Variant"
+msgstr "Вариант товара"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_manufacturer__product_tmpl_ids
+msgid "Products"
+msgstr "Товары"
+
+#. module: autoparts_base
+#: model:ir.model,name:autoparts_base.model_autoparts_vehicle
+#: model_terms:ir.ui.view,arch_db:autoparts_base.autoparts_vehicle_view_search
+msgid "Vehicle"
+msgstr "Автомобиль"
+
+#. module: autoparts_base
+#: model:ir.actions.act_window,name:autoparts_base.autoparts_vehicle_action
+#: model:ir.ui.menu,name:autoparts_base.menu_autoparts_vehicle
+msgid "Vehicles"
+msgstr "Автомобили"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__year_from
+msgid "Year From"
+msgstr "Год с"
+
+#. module: autoparts_base
+#: model:ir.model.fields,field_description:autoparts_base.field_autoparts_vehicle__year_to
+msgid "Year To"
+msgstr "Год по"
+
+#. module: autoparts_base
+#: model_terms:ir.ui.view,arch_db:autoparts_base.product_template_kanban_view_autoparts
+msgid "· OEM"
+msgstr "· OEM"

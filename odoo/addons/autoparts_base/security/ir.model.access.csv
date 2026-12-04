@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_autoparts_manufacturer_user,autoparts.manufacturer user,model_autoparts_manufacturer,base.group_user,1,1,1,1
+access_autoparts_vehicle_user,autoparts.vehicle user,model_autoparts_vehicle,base.group_user,1,1,1,1
+access_autoparts_cross_number_user,autoparts.cross.number user,model_autoparts_cross_number,base.group_user,1,1,1,1

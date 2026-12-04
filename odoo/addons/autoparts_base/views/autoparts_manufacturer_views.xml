@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="autoparts_manufacturer_view_list" model="ir.ui.view">
+        <field name="name">autoparts.manufacturer.list</field>
+        <field name="model">autoparts.manufacturer</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="product_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="autoparts_manufacturer_action" model="ir.actions.act_window">
+        <field name="name">Manufacturers</field>
+        <field name="res_model">autoparts.manufacturer</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

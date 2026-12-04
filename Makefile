@@ -1,0 +1,49 @@
+DB ?= autoparts
+TEST_DB ?= autoparts_test
+COMPOSE := docker compose
+# Bypass the image entrypoint so `odoo db ...` subcommands get DB connection flags in the right position.
+ODOO := $(COMPOSE) run --rm --no-deps --entrypoint sh odoo -c
+DB_FLAGS := --db_host "$$HOST" --db_user "$$USER" --db_password "$$PASSWORD"
+# `odoo i18n` reads the connection only from a config file.
+WITH_DB_CONF := cp /etc/odoo/odoo.conf /tmp/odoo.conf && printf "db_host = $$HOST\ndb_user = $$USER\ndb_password = $$PASSWORD\n" >> /tmp/odoo.conf
+I18N_MODULES := autoparts_base autoparts_sale
+
+.PHONY: up down logs init demo test lint pot reset shell
+
+up:
+	$(COMPOSE) up -d
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f odoo
+
+init:
+	$(COMPOSE) up -d --wait db
+	$(ODOO) 'odoo db -c /etc/odoo/odoo.conf $(DB_FLAGS) init $(DB) --language en_US --force'
+	# Accounting goes first: the chart of accounts is loaded only once the registry is ready,
+	# which is after the post-init hooks of modules installed in the same run.
+	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(DB) --load-language=es_ES -i account --stop-after-init'
+	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(DB) -i autoparts_demo --stop-after-init'
+
+demo: init up
+
+test:
+	$(COMPOSE) up -d --wait db
+	$(ODOO) 'odoo db -c /etc/odoo/odoo.conf $(DB_FLAGS) init $(TEST_DB) --force'
+	$(ODOO) 'odoo -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(TEST_DB) --db-filter=$(TEST_DB) -i autoparts_base,autoparts_sale --test-tags /autoparts_base,/autoparts_sale --stop-after-init --log-level=test'
+
+lint:
+	uvx ruff check .
+	uvx ruff format --check .
+
+# Regenerates i18n/<module>.pot from the test database: run `make test` first.
+pot:
+	$(ODOO) '$(WITH_DB_CONF) && odoo i18n export -c /tmp/odoo.conf -d $(TEST_DB) -l pot $(I18N_MODULES)'
+
+reset: down
+	$(COMPOSE) down -v
+
+shell:
+	$(COMPOSE) run --rm --entrypoint sh odoo -c 'odoo shell -c /etc/odoo/odoo.conf $(DB_FLAGS) -d $(DB)'

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_quote_compact" model="ir.actions.report">
+        <field name="name">Customer Quote (by vehicle)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">autoparts_sale.report_quote_compact</field>
+        <field name="report_file">autoparts_sale.report_quote_compact</field>
+        <field name="print_report_name">'%s - %s' % (object.name, object.vin or object.partner_id.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_quote_compact">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="autoparts_sale.report_quote_compact_document" t-lang="doc.report_lang or doc.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_quote_compact_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.report_lang or doc.partner_id.lang)"/>
+            <t t-set="vehicle_title" t-value="('%s %s' % (doc.vehicle_id.make, doc.vehicle_id.model)).upper() if doc.vehicle_id else ''"/>
+            <div class="page">
+                <h4 class="mb-1">
+                    <span t-if="doc.state in ('draft', 'sent')">Quotation</span>
+                    <span t-else="">Order</span>
+                    <span t-field="doc.name"/>
+                </h4>
+                <p class="mb-3">
+                    <span t-field="doc.date_order" t-options="{'widget': 'date'}"/>
+                    · <span t-field="doc.partner_id.name"/>
+                    <t t-if="doc.partner_id.phone"> · <span t-field="doc.partner_id.phone"/></t>
+                </p>
+
+                <table class="table table-sm table-bordered border-dark align-middle o_autoparts_quote">
+                    <thead>
+                        <tr t-if="doc.vehicle_id or doc.vin" class="fs-5">
+                            <th colspan="4" class="text-center fw-bold" t-out="vehicle_title"/>
+                            <th colspan="3" class="text-center fw-bold" t-out="doc.vin"/>
+                        </tr>
+                        <tr>
+                            <th class="text-center fw-bold">No.</th>
+                            <th class="text-center fw-bold">Description</th>
+                            <th class="text-center fw-bold">Manufacturer</th>
+                            <th class="text-center fw-bold">Qty</th>
+                            <th class="text-center fw-bold">Price, UAH</th>
+                            <th class="text-center fw-bold">Amount, UAH</th>
+                            <th class="text-center fw-bold">Lead Time (days)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="number" t-value="0"/>
+                        <t t-foreach="doc.order_line" t-as="line">
+                            <tr t-if="line.display_type == 'line_section'">
+                                <td colspan="7"><strong t-out="line.name"/></td>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'">
+                                <td colspan="7"><em t-out="line.name"/></td>
+                            </tr>
+                            <tr t-elif="not line.is_downpayment">
+                                <t t-set="number" t-value="number + 1"/>
+                                <td class="o_autoparts_line_number text-center" t-out="number"/>
+                                <td class="fw-bold text-center" t-out="line.product_id.name or line.name"/>
+                                <td class="fw-bold text-center" t-out="(line.product_id.manufacturer_id.name or '').upper()"/>
+                                <td class="text-center"
+                                    t-out="int(line.product_uom_qty) if line.product_uom_qty.is_integer() else line.product_uom_qty"/>
+                                <td class="text-end"><span t-out="line.price_reduce_taxexcl" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td class="text-end"><span t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                <td class="o_autoparts_lead_time text-center" t-out="int(line.customer_lead)"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr t-if="doc.amount_tax">
+                            <td colspan="5" class="text-end">Untaxed Amount:</td>
+                            <td colspan="2" class="text-end"><span t-field="doc.amount_untaxed"/></td>
+                        </tr>
+                        <tr t-if="doc.amount_tax">
+                            <td colspan="5" class="text-end">Taxes:</td>
+                            <td colspan="2" class="text-end"><span t-field="doc.amount_tax"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="text-end fw-bold">TOTAL:</td>
+                            <td colspan="2" class="text-end fw-bold"><span t-field="doc.amount_total"/></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <p t-if="doc.company_id.quote_footer" class="text-danger fw-bold" t-field="doc.company_id.quote_footer"/>
+            </div>
+        </t>
+    </template>
+</odoo>

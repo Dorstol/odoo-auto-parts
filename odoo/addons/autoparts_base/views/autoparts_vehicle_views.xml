@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="autoparts_vehicle_view_list" model="ir.ui.view">
+        <field name="name">autoparts.vehicle.list</field>
+        <field name="model">autoparts.vehicle</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="engine"/>
+                <field name="year_from"/>
+                <field name="year_to"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="autoparts_vehicle_view_form" model="ir.ui.view">
+        <field name="name">autoparts.vehicle.form</field>
+        <field name="model">autoparts.vehicle</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="engine"/>
+                        </group>
+                        <group>
+                            <field name="year_from" options="{'format': false}"/>
+                            <field name="year_to" options="{'format': false}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fitting Parts" name="parts">
+                            <field name="product_tmpl_ids">
+                                <list>
+                                    <field name="default_code"/>
+                                    <field name="name"/>
+                                    <field name="manufacturer_id"/>
+                                    <field name="oem_number"/>
+                                    <field name="list_price"/>
+                                    <field name="qty_available"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="autoparts_vehicle_view_search" model="ir.ui.view">
+        <field name="name">autoparts.vehicle.search</field>
+        <field name="model">autoparts.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="display_name" string="Vehicle"/>
+                <field name="make"/>
+                <group>
+                    <filter string="Make" name="group_by_make" context="{'group_by': 'make'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="autoparts_vehicle_action" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">autoparts.vehicle</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
