@@ -27,8 +27,8 @@ msgstr "17 символов"
 
 #. module: autoparts_sale
 #: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
-msgid "Amount, UAH"
-msgstr "Сумма, грн."
+msgid "Amount<br/>"
+msgstr "Сумма<br/>"
 
 #. module: autoparts_sale
 #: model:ir.model,name:autoparts_sale.model_res_company
@@ -84,8 +84,8 @@ msgstr "Заказ"
 
 #. module: autoparts_sale
 #: model_terms:ir.ui.view,arch_db:autoparts_sale.report_quote_compact_document
-msgid "Price, UAH"
-msgstr "Цена, грн."
+msgid "Price<br/>"
+msgstr "Цена<br/>"
 
 #. module: autoparts_sale
 #: model:ir.model.fields,help:autoparts_sale.field_res_company__quote_footer

@@ -138,3 +138,17 @@ class TestSaleQuote(TransactionCase):
         company.with_context(lang='uk_UA').quote_footer = 'Замовлення до 14:30'
         self.assertIn('Замовлення до 14:30', self._render(self._order(report_lang='uk_UA')))
         self.assertIn('Заказ до 14:30', self._render(self._order(report_lang='ru_RU')))
+
+    def test_quote_report_shows_order_currency_in_headers(self):
+        eur = self.env.ref('base.EUR')
+        eur.active = True
+        pricelist = self.env['product.pricelist'].create({'name': 'EUR', 'currency_id': eur.id})
+        html = self._render(self._order(pricelist_id=pricelist.id))
+        self.assertRegex(html, r'Price<br/?>\s*<small[^>]*>EUR</small>')
+        self.assertRegex(html, r'Amount<br/?>\s*<small[^>]*>EUR</small>')
+        self.assertNotIn('UAH', html)
+
+    def test_quote_report_without_vehicle_has_no_vehicle_row(self):
+        html = self._render(self._order(vehicle_id=False, vin=False))
+        self.assertNotIn('LANCER', html)
+        self.assertEqual(html.count('<tr class="fs-5"'), 0)

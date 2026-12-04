@@ -46,8 +46,8 @@
                             <th class="text-center fw-bold">Description</th>
                             <th class="text-center fw-bold">Manufacturer</th>
                             <th class="text-center fw-bold">Qty</th>
-                            <th class="text-center fw-bold">Price, UAH</th>
-                            <th class="text-center fw-bold">Amount, UAH</th>
+                            <th class="text-center fw-bold">Price<br/><small t-out="doc.currency_id.name"/></th>
+                            <th class="text-center fw-bold">Amount<br/><small t-out="doc.currency_id.name"/></th>
                             <th class="text-center fw-bold">Lead Time (days)</th>
                         </tr>
                     </thead>

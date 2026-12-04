@@ -41,7 +41,7 @@ lint:
 
 # Regenerates i18n/<module>.pot from the test database: run `make test` first.
 pot:
-	$(ODOO) '$(WITH_DB_CONF) && odoo i18n export -c /tmp/odoo.conf -d $(TEST_DB) -l pot $(I18N_MODULES)'
+	$(ODOO) '$(WITH_DB_CONF) && odoo i18n export -c /tmp/odoo.conf -d $(TEST_DB) $(I18N_MODULES)'
 
 reset: down
 	$(COMPOSE) down -v
