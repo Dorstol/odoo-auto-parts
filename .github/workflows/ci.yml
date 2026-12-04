@@ -12,8 +12,16 @@ jobs:
       - uses: astral-sh/setup-uv@v10
       - run: uvx ruff check .
       - run: uvx ruff format --check .
-      - name: English-only check (Cyrillic outside i18n and tests)
-        run: scripts/check_clean.sh
+      - name: English-only and private-strings check
+        env:
+          # Optional repository secret, one string per line; without it only Cyrillic is checked.
+          FORBIDDEN_STRINGS_LIST: ${{ secrets.FORBIDDEN_STRINGS }}
+        run: |
+          if [ -n "$FORBIDDEN_STRINGS_LIST" ]; then
+            printf '%s\n' "$FORBIDDEN_STRINGS_LIST" > "$RUNNER_TEMP/forbidden-strings.txt"
+            export FORBIDDEN_STRINGS="$RUNNER_TEMP/forbidden-strings.txt"
+          fi
+          scripts/check_clean.sh
 
   test:
     runs-on: ubuntu-latest

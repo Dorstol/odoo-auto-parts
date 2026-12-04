@@ -17,7 +17,11 @@ my $cyrillic = qr/[\x{0400}-\x{04FF}]+/;
 my $cyrillic_allowed = qr{^odoo/addons/[^/]+/(?:i18n|tests)/|^odoo/addons/autoparts_base/utils\.py$};
 
 my $forbidden;
-if (-f $ENV{FORBIDDEN_STRINGS}) {
+if (!-f $ENV{FORBIDDEN_STRINGS}) {
+    # Say so instead of passing silently: a missing list disables the private-strings half of the check.
+    my $prefix = $ENV{GITHUB_ACTIONS} ? "::warning::" : "note: ";
+    print STDERR "${prefix}$ENV{FORBIDDEN_STRINGS} not found, checking for Cyrillic only\n";
+} else {
     open(my $fh, "<", $ENV{FORBIDDEN_STRINGS}) or die "$ENV{FORBIDDEN_STRINGS}: $!";
     local $/ = "\n";
     my @strings = grep { length } map { s/^\s+|\s+$//gr } <$fh>;
