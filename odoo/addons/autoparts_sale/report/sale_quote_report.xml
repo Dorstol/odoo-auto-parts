@@ -53,24 +53,43 @@
                     </thead>
                     <tbody>
                         <t t-set="number" t-value="0"/>
-                        <t t-foreach="doc.order_line" t-as="line">
-                            <tr t-if="line.display_type == 'line_section'">
-                                <td colspan="7"><strong t-out="line.name"/></td>
-                            </tr>
-                            <tr t-elif="line.display_type == 'line_note'">
-                                <td colspan="7"><em t-out="line.name"/></td>
-                            </tr>
-                            <tr t-elif="not line.is_downpayment">
-                                <t t-set="number" t-value="number + 1"/>
-                                <td class="o_autoparts_line_number text-center" t-out="number"/>
-                                <td class="fw-bold text-center" t-out="line.product_id.name or line.name"/>
-                                <td class="fw-bold text-center" t-out="(line.product_id.manufacturer_id.name or '').upper()"/>
-                                <td class="text-center"
-                                    t-out="int(line.product_uom_qty) if line.product_uom_qty.is_integer() else line.product_uom_qty"/>
-                                <td class="text-end"><span t-out="line.price_reduce_taxexcl" t-options="{'widget': 'float', 'precision': 2}"/></td>
-                                <td class="text-end"><span t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/></td>
-                                <td class="o_autoparts_lead_time text-center" t-out="int(line.customer_lead)"/>
-                            </tr>
+                        <!-- Respects "Hide Composition": lines of a collapsed (sub)section are left out. -->
+                        <t t-foreach="doc._get_order_lines_to_report()" t-as="line">
+                            <t t-if="not line.is_downpayment">
+                                <t t-set="is_section" t-value="line.display_type in ('line_section', 'line_subsection')"/>
+                                <tr t-if="is_section and line.collapse_composition">
+                                    <t t-set="number" t-value="number + 1"/>
+                                    <t t-set="show_price" t-value="line.display_type == 'line_section' or not line.parent_id.collapse_prices"/>
+                                    <td class="o_autoparts_line_number text-center" t-out="number"/>
+                                    <td class="fw-bold text-center" t-out="line.name"/>
+                                    <td/>
+                                    <td class="text-center">1</td>
+                                    <td class="text-end"><span t-if="show_price" t-out="line._get_section_totals('price_subtotal')" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="text-end"><span t-if="show_price" t-out="line._get_section_totals('price_subtotal')" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="o_autoparts_lead_time text-center" t-out="int(max(line._get_section_lines().mapped('customer_lead') or [0]))"/>
+                                </tr>
+                                <tr t-elif="line.display_type == 'line_section'">
+                                    <td colspan="7"><strong t-out="line.name"/></td>
+                                </tr>
+                                <tr t-elif="line.display_type == 'line_subsection'">
+                                    <td colspan="7" class="ps-4"><strong t-out="line.name"/></td>
+                                </tr>
+                                <tr t-elif="line.display_type == 'line_note'">
+                                    <td colspan="7"><em t-out="line.name"/></td>
+                                </tr>
+                                <tr t-else="">
+                                    <t t-set="number" t-value="number + 1"/>
+                                    <t t-set="show_price" t-value="not (line.parent_id.collapse_prices or line.parent_id.parent_id.collapse_prices)"/>
+                                    <td class="o_autoparts_line_number text-center" t-out="number"/>
+                                    <td class="fw-bold text-center" t-out="line.product_id.name or line.name"/>
+                                    <td class="fw-bold text-center" t-out="(line.product_id.manufacturer_id.name or '').upper()"/>
+                                    <td class="text-center"
+                                        t-out="int(line.product_uom_qty) if line.product_uom_qty.is_integer() else line.product_uom_qty"/>
+                                    <td class="text-end"><span t-if="show_price" t-out="line.price_reduce_taxexcl" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="text-end"><span t-if="show_price" t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    <td class="o_autoparts_lead_time text-center" t-out="int(line.customer_lead)"/>
+                                </tr>
+                            </t>
                         </t>
                     </tbody>
                     <tfoot>

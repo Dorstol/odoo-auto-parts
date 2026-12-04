@@ -121,6 +121,36 @@ class TestSaleQuote(TransactionCase):
         numbers = re.findall(r'<td class="o_autoparts_line_number[^"]*">(\d+)</td>', html)
         self.assertEqual(numbers, ['1', '2'])
 
+    def _numbers(self, html):
+        return re.findall(r'<td class="o_autoparts_line_number[^"]*">(\d+)</td>', html)
+
+    def _sectioned_order(self, **section):
+        return self._order(
+            order_line=[
+                Command.create({'display_type': 'line_section', 'name': 'Engine', **section}),
+                Command.create({'display_type': 'line_subsection', 'name': 'Seals and clutch'}),
+                Command.create({'product_id': self.seal.id, 'product_uom_qty': 2}),
+                Command.create({'product_id': self.clutch.id, 'product_uom_qty': 1}),
+            ]
+        )
+
+    def test_quote_report_prints_subsection_without_number(self):
+        html = self._render(self._sectioned_order())
+        self.assertIn('Seals and clutch', html)
+        self.assertEqual(self._numbers(html), ['1', '2'])
+
+    def test_quote_report_collapsed_section_prints_one_line_with_its_total(self):
+        html = self._render(self._sectioned_order(collapse_composition=True))
+        self.assertNotIn('Clutch kit', html)
+        self.assertNotIn('Seals and clutch', html)
+        self.assertEqual(self._numbers(html), ['1'])
+        self.assertRegex(html, r'(?s)o_autoparts_line_number[^>]*>1</td>.*?Engine.*?5\D?050[,.]00')
+
+    def test_quote_report_hides_line_prices_under_collapse_prices_section(self):
+        html = self._render(self._sectioned_order(collapse_prices=True))
+        self.assertIn('Clutch kit', html)
+        self.assertNotRegex(html, r'4\D?600[,.]00')
+
     def test_quote_report_shows_lead_time_and_total(self):
         html = self._render(self._order())
         lead_times = re.findall(r'<td class="o_autoparts_lead_time[^"]*">(\d+)</td>', html)
