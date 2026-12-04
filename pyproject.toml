@@ -11,3 +11,5 @@ quote-style = "preserve"
 [tool.ruff.lint.per-file-ignores]
 # Odoo registers models through package imports, one module per line.
 "__init__.py" = ["F401", "I001"]
+# Embedded overlay CSS/JS.
+"video/record_demo.py" = ["E501"]
